@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>defi XO</title>
+<meta name="" content="joue xo contre l’ordinateur. on entre son nom, on joue, et il va classer ton nom si tu gagnes.">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;--ink:#fff;--x:#ffd9a0;--o:#9cc4ff;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+body{margin:0;min-height:100vh;background:linear-gradient(170deg,#101a38,#27335a 40%,#4d3a33 75%,#33221a) fixed;color:var(--ink);font-family:Tajawal,Tahoma,sans-serif;text-align:center}
+.blob{position:fixed;width:230px;height:230px;border-radius:50%;z-index:-1;background:radial-gradient(circle at 30% 30%,#fff9,var(--k) 45%,transparent 72%);animation:float 9s ease-in-out infinite alternate}
+@keyframes float{to{transform:translate(90px,120px) scale(1.35)}}
+main{max-width:420px;margin:auto;padding:18px 14px}
+.paris{position:fixed;bottom:0;left:50%;transform:translateX(-50%);height:85vh;opacity:.22;z-index:-1;fill:none;stroke:#e8c99a;stroke-width:3}
+.flag{width:90px;height:6px;margin:0 auto 14px;border-radius:9px;background:linear-gradient(90deg,#1d4ed8 33%,#f8f1e4 33% 66%,#b23a48 66%)}
+h1{font:700 2.6rem 'Aref Ruqaa',Tahoma,serif;color:#f6e3c1;margin:0 0 8px;text-shadow:0 3px 18px #0006}
+.glass,input,button{background:linear-gradient(135deg,#ffffff4d,#ffffff0d 45%,#ffffff26);backdrop-filter:blur(14px) saturate(190%);-webkit-backdrop-filter:blur(14px) saturate(190%);border:1px solid #ffffff73;box-shadow:inset 0 2px 1px #ffffffb0,inset 0 -8px 18px #ffffff2e,0 10px 28px #2a004a55}
+.glass{border-radius:30px;padding:16px;margin-bottom:16px}
+input,button{font:700 1.05rem Tajawal,Tahoma,sans-serif;color:#fff;border-radius:999px;padding:11px 18px;text-shadow:0 1px 4px #0007}
+input{width:100%;margin-bottom:10px;text-align:center}input::placeholder{color:#fffc}
+button{cursor:pointer;transition:transform .2s}button:active{transform:scale(.92)}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;direction:ltr}
+.c{aspect-ratio:1;border-radius:26px;padding:0;font:400 4rem Lalezar,sans-serif;color:var(--x);text-shadow:0 0 18px currentColor}
+.c.o{color:var(--o)}.c:not(:empty){animation:pop .45s cubic-bezier(.2,2,.4,1)}
+.c.w{background:#fff7;animation:pulse .6s infinite alternate}
+@keyframes pop{from{transform:scale(.3) rotate(-30deg)}}
+@keyframes pulse{to{transform:scale(1.08)}}
+.shake{animation:shake .5s 2}@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.fall{position:fixed;top:-40px;font-size:1.6rem;pointer-events:none;animation:fall 2.4s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+#msg{font:400 1.5rem Lalezar,Tahoma,sans-serif;min-height:2.6em;margin:10px 0}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #fff4;overflow-wrap:anywhere}
+h2{font:400 1.6rem Lalezar,Tahoma,sans-serif;margin:0}
+#note{font-size:.9rem;margin:6px 0}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+body,input,button,h1,h2,#msg,.c{font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;font-weight:400}
+body{font-weight:300}h1{font-size:2rem;font-weight:500}h2,#msg{font-size:1.25rem}.c{font-weight:300;font-size:3.6rem;text-shadow:none}
+.glass,input,button{box-shadow:inset 0 1px 1px #ffffff80,0 10px 28px #0004;text-shadow:none}
+body,input,button,h1,h2,#msg,.c{font-family:'EB Garamond',Georgia,serif}
+body{font-weight:400;font-size:1.1rem;color:#f1e8da}h1{color:#f1e8da;text-shadow:none;font-weight:600;font-style:italic}
+.glass,input,button{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border:0;border-radius:0}
+.glass{padding:8px 0;margin-bottom:24px}
+input{border-bottom:1px solid #f1e8da99}button{border:1px solid #f1e8da99;border-radius:3px;margin:3px;font-size:1rem}
+#grid{gap:0;max-width:320px;margin:auto}
+.c{margin:0;border:0 solid #f1e8da80;border-radius:0}.c:nth-child(n+4){border-top-width:1px}.c:not(:nth-child(3n+1)){border-left-width:1px}
+.c.w{background:#f1e8da26;animation:none}.fall{display:none}
+</style>
+</head>
+<body>
+
+<main>
+<h1>defi xo</h1>
+
+<form id="start" class="glass">
+<input id="name" maxlength="20" placeholder="Écris ton nom" aria-label="Ton nom" required>
+<button>entrer</button>
+</form>
+<section id="game" class="glass" hidden>
+<button id="bot">jouer contre le robot</button>
+<button id="find">jouer contre une personne</button>
+<div id="grid"></div>
+<p id="msg" aria-live="polite"></p>
+<button id="again">rejouer</button>
+<button id="change">chznge de nom</button>
+</section>
+<div class="glass"><h2>🏆 Les scores</h2><p id="note">Chargement…</p>
+<table><thead><tr><th>joeur</th><th>gagné</th><th>perdu</th><th>égal</th></tr></thead><tbody id="rows"></tbody></table></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let scores={},name='',b,over,busy,timer,ac;
+try{scores=JSON.parse(localStorage.getItem('xo'))||{}}catch(e){}
+let db=null,shared=null,queue=Promise.resolve();
+const key=n=>'n'+[...n].map(c=>c.codePointAt(0).toString(16)).join('-');
+const offline=()=>{$('note').textContent='ici tu vois seulement tes scores';shared=null;table()};
+(async()=>{db=window.claude?await claude.use('db'):null;if(!db)return offline();
+db.collection('scores').onSnapshot(q=>{shared={};q.docs.forEach(d=>{const v=d.data();shared[d.id]=v});$('note').textContent='Les scores de tout le monde';table()},offline)})().catch(offline);
+function save(n,f){if(!db)return;queue=queue.then(async()=>{const ref=db.doc('scores/'+key(n)),snap=await ref.get(),v={name:n,w:0,l:0,d:0,...(snap.exists?snap.data():{})};v[f]++;await ref.set(v)}).catch(()=>{$('note').textContent='Score non sauvé.'})}
+function party(set){for(let i=0;i<30;i++){const e=document.createElement('span');e.className='fall';e.textContent=set[i%set.length];e.style.left=Math.random()*95+'vw';e.style.animationDelay=Math.random()+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),3600)}}
+const cells=[...Array(9)].map((_,i)=>{const c=document.createElement('button');c.type='button';c.onclick=()=>play(i);$('grid').appendChild(c);return c});
+const win=p=>L.find(l=>l.every(i=>b[i]===p));
+const free=()=>b.map((v,i)=>v?-1:i).filter(i=>i>=0);
+function sound(notes,type){try{notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.14;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3)})}catch(e){}}
+function draw(){cells.forEach((c,i)=>{c.textContent=b[i]||'';c.className='c'+(b[i]==='O'?' o':'');c.setAttribute('aria-label',b[i]||'Case '+(i+1))})}
+function table(){const r=$('rows');r.textContent='';const list=shared?Object.values(shared):Object.entries(scores).map(([name,v])=>({name,...v}));list.sort((a,b)=>b.w-a.w||a.l-b.l).slice(0,50).forEach((v,i)=>{const tr=r.insertRow();[(['🥇','🥈','🥉'][i]||'')+' '+v.name,v.w,v.l,v.d].forEach(x=>tr.insertCell().textContent=x)});if(!r.rows.length){const c=r.insertRow().insertCell();c.colSpan=4;c.textContent='joue pour voir les scores'}}
+function reset(){clearTimeout(timer);b=Array(9).fill('');over=busy=false;$('grid').classList.remove('shake');draw();$('msg').textContent='À toi, '+name+' ! Tu es X'}
+function end(p){const s=scores[name]||(scores[name]={w:0,l:0,d:0}),line=p&&win(p);over=true;
+if(line)line.forEach(i=>cells[i].classList.add('w'));
+const my=online?mark:'X';
+if(p===my){s.w++;save(name,'w');party(['🥐','✨','👑','🌹']);$('msg').textContent='bravo '+name+', tu gagnes ! 🏆🏆🏆';sound([523,659,784,1047,784,1047],'triangle')}
+else if(p){s.l++;save(name,'l');party(['😜','🤣','👎']);$('grid').classList.add('shake');$('msg').textContent='tu as perdu '+name+' 😜🤣';sound([300,240,180],'sawtooth')}
+else{s.d++;save(name,'d');$('msg').textContent='egal'}
+try{localStorage.setItem('xo',JSON.stringify(scores))}catch(e){}table()}
+function check(p){if(win(p))end(p);else if(!free().length)end();return over}
+function find(p){return free().find(i=>{b[i]=p;const w=win(p);b[i]='';return w})}
+function score(p){if(win('O'))return 1+free().length;if(win('X'))return-1-free().length;const f=free();if(!f.length)return 0;const v=f.map(i=>{b[i]=p;const r=score(p==='O'?'X':'O');b[i]='';return r});return p==='O'?Math.max(...v):Math.min(...v)}
+function ai(){const f=free();let m=find('O');if(m===undefined)m=find('X');
+if(m===undefined){if(Math.random()<.12)m=f[Math.random()*f.length|0];else{let best=-99;f.forEach(i=>{b[i]='O';const r=score('X')+Math.random()*.5;b[i]='';if(r>best){best=r;m=i}})}}
+b[m]='O';busy=false;draw();if(!check('O'))$('msg').textContent='À toi, '+name}
+let room=null,online=false,me=null,peers=[],st='off',vs=null,gid=null,mark='X',mine=[];
+const say=t=>$('msg').textContent=t;
+const send=()=>{if(room)room.presence({n:name,st,vs,g:gid,m:mine}).catch(()=>{})};
+function leave(){online=false;st='off';vs=gid=null;mine=[];send()}
+function seek(){if(!room)return say('le jeu en ligne ne marche pas.');clearTimeout(timer);online=true;st='wait';vs=gid=null;mine=[];b=Array(9).fill('');over=false;busy=true;$('grid').classList.remove('shake');draw();say('je cherche un joueur…');send();sync()}
+function start(x,m){mark=m;st='play';vs=x.peer;mine=[];send();busy=false}
+function sync(){if(!online||!me)return;const by=id=>peers.find(p=>p.peer===id);
+if(st==='wait'){const asker=peers.find(p=>p.presence.st==='ask'&&p.presence.vs===me);if(asker){gid=asker.presence.g;start(asker,'O')}
+else{const x=peers.find(p=>p.peer!==me&&p.presence.st==='wait'&&me<p.peer);if(x){st='ask';vs=x.peer;gid=me+Date.now();send()}return}}
+if(st==='ask'){const x=by(vs);if(x&&x.presence.vs===me&&x.presence.g===gid)start(x,'X');else{if(!x||x.presence.st!=='wait'){st='wait';vs=gid=null;send()}return}}
+if(st!=='play'||over)return;const x=by(vs);
+if(!x||x.presence.vs!==me||x.presence.g!==gid){over=true;return say('le joueur est parti.')}
+const theirs=Array.isArray(x.presence.m)?x.presence.m:[],other=mark==='X'?'O':'X';
+theirs.forEach(i=>{if(Number.isInteger(i)&&i>=0&&i<9&&!b[i])b[i]=other});draw();
+const foe=String(x.presence.n||'un joueur').slice(0,20);
+if(win(other))return end(other);if(!free().length)return end();
+say((turn()===mark?'a toi !':'a '+foe+' de jouer…')+' (tu es '+mark+', contre '+foe+')')}
+const turn=()=>b.filter(v=>v==='X').length>b.filter(v=>v==='O').length?'O':'X';
+(async()=>{room=window.claude?await claude.use('room'):null;if(!room)return;room.onPeers(c=>{peers=c.peers;const self=peers.find(p=>p.sameTab);me=self?self.peer:null;sync()})})().catch(()=>{room=null});
+function play(i){if(online){if(st!=='play'||over||b[i]||turn()!==mark)return;b[i]=mark;mine=[...mine,i];send();draw();if(win(mark))end(mark);else if(!free().length)end();else sync();return}
+if(over||busy||b[i])return;b[i]='X';draw();if(check('X'))return;busy=true;$('msg').textContent='le robot pense…';timer=setTimeout(ai,500)}
+$('start').onsubmit=e=>{e.preventDefault();name=$('name').value.trim();if(!name)return;try{ac=ac||new AudioContext();ac.resume()}catch(x){}$('start').hidden=true;$('game').hidden=false;reset()};
+$('bot').onclick=()=>{leave();reset()};
+$('find').onclick=seek;
+$('again').onclick=()=>online?seek():reset();
+$('change').onclick=()=>{leave();clearTimeout(timer);$('game').hidden=true;$('start').hidden=false};
+table();
+</script>
+</body>
+</html>
